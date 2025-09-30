@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alita - Dashboard Phân Tích Nhóm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 0.75rem;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+        
+        .btn-secondary {
+             background-color: #334155;
+             color: #e2e8f0;
+        }
+
+        /* Custom scrollbar for chat */
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-messages::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #FFF;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .markdown-content h1 { font-size: 1.5em; font-weight: bold; margin-top: 1em; margin-bottom: 0.5em; }
+        .markdown-content h2 { font-size: 1.25em; font-weight: bold; margin-top: 1em; margin-bottom: 0.5em; }
+        .markdown-content ul { list-style-type: disc; margin-left: 20px; margin-bottom: 1em; }
+        .markdown-content ol { list-style-type: decimal; margin-left: 20px; margin-bottom: 1em; }
+        .markdown-content li { margin-bottom: 0.5em; }
+        .markdown-content p { margin-bottom: 1em; }
+        .markdown-content strong { font-weight: bold; }
+        .markdown-content em { font-style: italic; }
+
+
+    </style>
+</head>
+
+<body class="p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-8">
+            <div class="flex items-center gap-8">
+                <h1 class="text-3xl font-bold text-white">ALITA</h1>
+                <nav class="hidden md:flex items-center gap-6 text-slate-300">
+                    <a href="#" class="hover:text-white transition-colors flex items-center gap-1">Solutions <i data-lucide="chevron-down" class="w-4 h-4"></i></a>
+                    <a href="#" class="hover:text-white transition-colors">Reviews</a>
+                    <a href="#" class="hover:text-white transition-colors">Our Data</a>
+                    <a href="#" class="hover:text-white transition-colors">About</a>
+                    <a href="#" class="hover:text-white transition-colors flex items-center gap-1">Resource <i data-lucide="chevron-down" class="w-4 h-4"></i></a>
+                </nav>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hidden sm:block hover:text-white transition-colors">Login</a>
+                <a href="#" class="px-4 py-2 rounded-lg bg-white text-slate-900 font-semibold hover:bg-slate-200 transition-colors">Sign Up</a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Group Info and Actions -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full"></div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-2xl font-bold text-white">HỘI GOLF TOÀN QUỐC</h2>
+                            <span class="px-2 py-0.5 bg-green-500/20 text-green-400 text-xs font-semibold rounded">Silver</span>
+                        </div>
+                        <p class="text-slate-400 text-sm">Group - ID: 3341020809090523</p>
+                        <p class="text-slate-400 text-sm">Chia sẻ - trao đổi - mua bán GOLF toàn quốc</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <button class="btn-secondary w-full md:w-auto px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-slate-600 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Data Update
+                    </button>
+                    <button class="btn-primary w-full md:w-auto px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors">
+                        <i data-lucide="facebook" class="w-4 h-4"></i> Import Facebook
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Generation Section -->
+            <div class="card p-6 mb-6 border-2 border-red-500/50 shadow-lg shadow-red-500/10">
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-1">
+                        <h3 class="text-lg font-semibold text-white mb-2">AI Content Generation</h3>
+                        <p class="text-sm text-slate-400 mb-4">Nhập một lĩnh vực hoặc chủ đề, AI sẽ phân tích và tạo ra nội dung chi tiết dựa trên dữ liệu người dùng của nhóm.</p>
+                        <form id="ai-gen-form">
+                            <div class="flex flex-col gap-3">
+                                <input type="text" id="ai-prompt-input" placeholder="Ví dụ: Lên kế hoạch marketing cho sản phẩm gậy golf mới..." class="w-full bg-slate-800 border border-slate-600 rounded-md px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button type="submit" class="btn-primary px-4 py-2 rounded-lg flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors w-full sm:w-auto">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i> AI Gen
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div id="ai-result-container" class="bg-slate-800/50 rounded-lg p-4 min-h-[150px] overflow-y-auto max-h-96">
+                             <p class="text-slate-400">Kết quả từ AI sẽ được hiển thị tại đây...</p>
+                        </div>
+                        <div class="text-right mt-4">
+                            <button id="chat-deeper-btn" class="hidden btn-secondary px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-slate-600 transition-colors ml-auto">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i> Chat sâu hơn
+                            </button>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="card p-6 flex items-start gap-4">
+                    <div class="p-3 bg-blue-500/10 rounded-lg"><i data-lucide="users" class="w-6 h-6 text-blue-400"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-400">Total Profile</p>
+                        <p class="text-3xl font-bold text-white">17.915</p>
+                    </div>
+                </div>
+                <div class="card p-6 flex items-start gap-4">
+                    <div class="p-3 bg-green-500/10 rounded-lg"><i data-lucide="mail" class="w-6 h-6 text-green-400"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-400">Email</p>
+                        <p class="text-3xl font-bold text-white">1.769</p>
+                    </div>
+                </div>
+                <div class="card p-6 flex items-start gap-4">
+                    <div class="p-3 bg-yellow-500/10 rounded-lg"><i data-lucide="cake" class="w-6 h-6 text-yellow-400"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-400">Dob</p>
+                        <p class="text-3xl font-bold text-white">3.622</p>
+                    </div>
+                </div>
+                <div class="card p-6 flex items-start gap-4">
+                    <div class="p-3 bg-red-500/10 rounded-lg"><i data-lucide="heart" class="w-6 h-6 text-red-400"></i></div>
+                    <div>
+                        <p class="text-sm text-slate-400">Relationship</p>
+                        <p class="text-3xl font-bold text-white">6.915</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-white mb-1">Gender</h3>
+                    <p class="text-sm text-slate-400 mb-4">3 types of gender</p>
+                    <div class="h-64"><canvas id="genderChart"></canvas></div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-white mb-1">Age</h3>
+                    <p class="text-sm text-slate-400 mb-4">User's Ages</p>
+                    <div class="h-64"><canvas id="ageChart"></canvas></div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-white mb-1">Relationships</h3>
+                    <p class="text-sm text-slate-400 mb-4">User's Relationship</p>
+                    <div class="h-64"><canvas id="relationshipChart"></canvas></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chatbot Modal -->
+    <div id="chatbot-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="card w-full max-w-2xl h-[90vh] max-h-[700px] flex flex-col transform transition-all duration-300 scale-95 opacity-0">
+            <!-- Header -->
+            <div class="flex items-center justify-between p-4 border-b border-slate-700">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="bot" class="w-6 h-6 text-blue-400"></i>
+                    <h3 class="text-lg font-semibold text-white">AI Chat Assistant</h3>
+                </div>
+                <button id="close-chatbot-btn" class="text-slate-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4">
+                <!-- Messages will be appended here -->
+                <div class="flex gap-3 items-start">
+                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5 text-white"></i></div>
+                    <div class="bg-slate-700 p-3 rounded-lg rounded-tl-none">
+                        <p>Xin chào! Bạn muốn thảo luận sâu hơn về chủ đề gì?</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input -->
+            <div class="p-4 border-t border-slate-700">
+                <div id="image-preview-container" class="hidden mb-2">
+                    <div class="relative inline-block">
+                        <img id="image-preview" class="h-20 w-auto rounded-md" />
+                        <button id="remove-image-btn" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <form id="chat-form" class="flex items-center gap-3">
+                    <input type="file" id="image-upload" class="hidden" accept="image/*">
+                    <button type="button" id="image-upload-btn" class="p-2 text-slate-400 hover:text-white transition-colors">
+                        <i data-lucide="image" class="w-5 h-5"></i>
+                    </button>
+                    <input type="text" id="chat-input" class="flex-1 bg-slate-800 border border-slate-600 rounded-full px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nhập tin nhắn hoặc tải ảnh lên...">
+                    <button type="submit" class="p-2 btn-primary rounded-full">
+                         <i data-lucide="send" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- RENDER ICONS ---
+        lucide.createIcons();
+
+        // --- CHART CONFIG ---
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#94a3b8',
+                        boxWidth: 12,
+                        padding: 20,
+                        font: {
+                            size: 14
+                        }
+                    }
+                }
+            }
+        };
+
+        // Gender Chart
+        new Chart(document.getElementById('genderChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Male', 'Female', 'Other'],
+                datasets: [{
+                    data: [53.8, 33.0, 13.2],
+                    backgroundColor: ['#0284c7', '#be185d', '#16a34a'],
+                    borderColor: '#1e293b',
+                    borderWidth: 4,
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Age Chart
+        new Chart(document.getElementById('ageChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['< 18', '18-30', '30-60', '60-80'],
+                datasets: [{
+                    data: [6.5, 42.9, 48.2, 2.4],
+                    backgroundColor: ['#16a34a', '#0284c7', '#be185d', '#ca8a04'],
+                    borderColor: '#1e293b',
+                    borderWidth: 4,
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Relationship Chart
+        new Chart(document.getElementById('relationshipChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Single', 'Dating', 'Married', 'Divorce'],
+                datasets: [{
+                    data: [14.8, 54.8, 25.4, 5.0],
+                    backgroundColor: ['#16a34a', '#0284c7', '#be185d', '#ca8a04'],
+                    borderColor: '#1e293b',
+                    borderWidth: 4,
+                }]
+            },
+            options: chartOptions
+        });
+
+        // --- GEMINI API INTEGRATION ---
+        const aiGenForm = document.getElementById('ai-gen-form');
+        const aiPromptInput = document.getElementById('ai-prompt-input');
+        const aiResultContainer = document.getElementById('ai-result-container');
+        const chatDeeperBtn = document.getElementById('chat-deeper-btn');
+        const chatbotModal = document.getElementById('chatbot-modal');
+        const closeChatbotBtn = document.getElementById('close-chatbot-btn');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const imageUploadBtn = document.getElementById('image-upload-btn');
+        const imageUpload = document.getElementById('image-upload');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const removeImageBtn = document.getElementById('remove-image-btn');
+
+
+        let chatHistory = [];
+        let uploadedImageBase64 = null;
+
+        const apiKey = "AIzaSyCYpynULl6YpjHA29oO7-8wgdZfTA6jY_A";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        
+        // --- UTILITY FUNCTIONS ---
+        function showLoading(container) {
+            container.innerHTML = '<div class="flex justify-center items-center h-full"><span class="loader"></span></div>';
+        }
+
+        // Basic markdown to HTML conversion
+        function markdownToHtml(text) {
+            return text
+                .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                .replace(/\*\*(.*)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*)\*/g, '<em>$1</em>')
+                .replace(/^\* (.*$)/gim, '<ul><li>$1</li></ul>')
+                .replace(/^\d+\. (.*$)/gim, '<ol><li>$1</li></ol>')
+                .replace(/<\/ul>\n<ul>/g, '')
+                .replace(/<\/ol>\n<ol>/g, '')
+                .replace(/\n/g, '<br>');
+        }
+        
+        async function callGeminiAPI(payload, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) {
+                        throw new Error("Invalid response structure from API.");
+                    }
+                    return text;
+                } catch (error) {
+                    console.error(`API call attempt ${i + 1} failed:`, error);
+                    if (i === retries - 1) {
+                         return "Đã xảy ra lỗi khi kết nối đến AI. Vui lòng thử lại.";
+                    }
+                    await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+
+        // --- AI GENERATION ---
+        aiGenForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const prompt = aiPromptInput.value.trim();
+            if (!prompt) return;
+
+            showLoading(aiResultContainer);
+            chatDeeperBtn.classList.add('hidden');
+            
+            const systemPrompt = "Bạn là một chuyên gia phân tích dữ liệu và marketing. Dựa vào yêu cầu của người dùng, hãy tạo ra một bản phân tích hoặc kế hoạch ngắn gọn, súc tích, chuyên nghiệp. Trình bày rõ ràng bằng các đầu mục.";
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                    parts: [{ text: SystemPrompt }]
+                },
+            };
+
+            const responseText = await callGeminiAPI(payload);
+            const htmlContent = `<div class="markdown-content prose prose-invert max-w-none">${markdownToHtml(responseText)}</div>`
+            aiResultContainer.innerHTML = htmlContent;
+            
+            // Start chat history for deeper conversation
+            chatHistory = [
+                { role: "user", parts: [{ text: prompt }] },
+                { role: "model", parts: [{ text: responseText }] }
+            ];
+
+            chatDeeperBtn.classList.remove('hidden');
+        });
+
+        // --- CHATBOT ---
+        function openChatbot() {
+            chatbotModal.classList.remove('hidden');
+            setTimeout(() => {
+                chatbotModal.querySelector('.card').classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        }
+
+        function closeChatbot() {
+            chatbotModal.querySelector('.card').classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                 chatbotModal.classList.add('hidden');
+            }, 300);
+        }
+
+        chatDeeperBtn.addEventListener('click', openChatbot);
+        closeChatbotBtn.addEventListener('click', closeChatbot);
+        chatbotModal.addEventListener('click', (e) => {
+            if (e.target === chatbotModal) {
+                closeChatbot();
+            }
+        });
+        
+        function appendMessage(sender, message, isImage = false) {
+             const messageDiv = document.createElement('div');
+             const isUser = sender === 'user';
+
+             let contentHtml = '';
+             if (isImage) {
+                 contentHtml = `<img src="${message}" class="max-w-[200px] rounded-lg" alt="User upload">`
+             } else {
+                 contentHtml = `<div class="markdown-content">${markdownToHtml(message)}</div>`;
+             }
+            
+            if (isUser) {
+                 messageDiv.className = 'flex gap-3 items-start justify-end';
+                 messageDiv.innerHTML = `
+                    <div class="bg-blue-600 p-3 rounded-lg rounded-br-none max-w-sm sm:max-w-md">
+                        ${contentHtml}
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-slate-600 flex items-center justify-center flex-shrink-0"><i data-lucide="user" class="w-5 h-5 text-white"></i></div>
+                 `;
+            } else { // AI message
+                 messageDiv.className = 'flex gap-3 items-start';
+                 messageDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5 text-white"></i></div>
+                    <div class="bg-slate-700 p-3 rounded-lg rounded-tl-none max-w-sm sm:max-w-md">
+                        ${contentHtml}
+                    </div>
+                 `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            lucide.createIcons(); // Re-render icons if any
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Handle image upload
+        imageUploadBtn.addEventListener('click', () => imageUpload.click());
+        imageUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                uploadedImageBase64 = reader.result.split(',')[1];
+                imagePreview.src = reader.result;
+                imagePreviewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeImageBtn.addEventListener('click', () => {
+            uploadedImageBase64 = null;
+            imageUpload.value = ''; // Reset file input
+            imagePreviewContainer.classList.add('hidden');
+        });
+        
+
+        // Handle chat form submission
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const prompt = chatInput.value.trim();
+            if (!prompt && !uploadedImageBase64) return;
+            
+            const userMessageParts = [];
+            
+            if (prompt) {
+                userMessageParts.push({ text: prompt });
+                appendMessage('user', prompt);
+            }
+            if (uploadedImageBase64) {
+                 userMessageParts.push({
+                    inlineData: {
+                        mimeType: "image/jpeg", // Assuming jpeg, could be improved
+                        data: uploadedImageBase64
+                    }
+                });
+                if(!prompt){ // If only image is sent
+                    appendMessage('user', imagePreview.src, true);
+                }
+            }
+
+            // Add user message to history
+            chatHistory.push({ role: "user", parts: userMessageParts });
+            
+            // Reset input
+            chatInput.value = '';
+            removeImageBtn.click();
+
+            // Show AI thinking indicator
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.id = 'ai-thinking';
+            thinkingDiv.className = 'flex gap-3 items-start';
+            thinkingDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center flex-shrink-0"><i data-lucide="bot" class="w-5 h-5 text-white"></i></div>
+                <div class="bg-slate-700 p-3 rounded-lg rounded-tl-none">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse delay-0"></div>
+                        <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse delay-200"></div>
+                        <div class="w-2 h-2 bg-slate-400 rounded-full animate-pulse delay-400"></div>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(thinkingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+
+            // Call Gemini API
+            const payload = {
+                contents: chatHistory
+            };
+            const responseText = await callGeminiAPI(payload);
+
+            // Remove thinking indicator and show response
+            document.getElementById('ai-thinking')?.remove();
+            appendMessage('ai', responseText);
+
+            // Add AI response to history
+            chatHistory.push({ role: "model", parts: [{ text: responseText }] });
+        });
+
+    </script>
+</body>
+
+</html>
+
